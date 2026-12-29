@@ -3,341 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Do VLMs Need Vision Transformers? Evaluating State Space Models as Vision Encoders</title>
-  <meta
-    name="description"
-    content="Project page for Do VLMs Need Vision Transformers? Evaluating State Space Models as Vision Encoders."
-  >
+  <title>State-Space Models as Vision Encoders for VLMs | ICLR 2027</title>
+  <meta name="description" content="We compare VMamba, a state-space model, with ViT as the frozen vision encoder of a vision-language model, under one shared recipe and in four encoder-training settings. ICLR 2027.">
+  <link rel="canonical" href="https://lab-spell.github.io/vlm-ssm-vision-encoders/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="State-Space Models as Vision Encoders for VLMs: A Study across Training Settings and Interfaces">
+  <meta property="og:description" content="VMamba is a competitive vision encoder for VLMs, with the most consistent gains in grounding. ICLR 2027.">
+  <meta property="og:url" content="https://lab-spell.github.io/vlm-ssm-vision-encoders/">
+  <meta property="og:image" content="https://lab-spell.github.io/vlm-ssm-vision-encoders/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap"
-    rel="stylesheet"
-  >
-  <link rel="stylesheet" href="styles.css?v=20260319-1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&amp;family=Source+Sans+3:wght@400..700&amp;display=swap" media="print" onload="this.media='all'"><!-- the page does not wait for the fonts -->
+  <link rel="stylesheet" href="styles.css">
+  <script src="page.js" defer></script>
 </head>
 <body>
-  <div class="page-shell">
-    <header class="hero" id="top">
-      <nav class="topbar" aria-label="Primary">
-        <a class="wordmark" href="#top">Do VLMs Need Vision Transformers?</a>
-        <div class="nav-links">
-          <a href="#abstract">Abstract</a>
-          <a href="#findings">Findings</a>
-          <a href="#figures">Figures</a>
-          <a href="#paper">Paper</a>
-        </div>
-      </nav>
+<div class="page">
 
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1>
-            <span class="title-line">Do VLMs Need Vision Transformers?</span>
-            <span class="title-line title-line-secondary">Evaluating State Space Models as Vision Encoders</span>
-          </h1>
-          <p class="lede">
-            A controlled study of Transformer, state space, and hybrid vision backbones
-            for frozen vision-language models.
-          </p>
+  <header>
+    <p class="running"><span>Published as a conference paper at ICLR 2027</span> <a href="https://paolacascante.com/lab/">SPELL Lab</a></p>
+    <h1>State-Space Models as Vision Encoders for VLMs: <span>A Study across Training Settings and Interfaces</span></h1>
+    <p class="authors"><a href="https://raykuo18.github.io/"><span class="nb">Shang-Jui</span> Ray Kuo</a>, <a href="https://paolacascante.com/">Paola <span class="nb">Cascante-Bonilla</span></a><br><small>Department of Computer Science, <span class="nb">Stony Brook University</span></small></p>
+    <nav class="links" aria-label="Paper, code and models">
+      <a class="main" href="https://arxiv.org/abs/2603.19209"><b>Paper</b> arXiv</a>
+      <a href="https://github.com/raykuo18/ssm-vlm-encoders"><b>Code</b> GitHub</a>
+      <a href="https://huggingface.co/raykuo188/ssm-vlm-encoders-checkpoints"><b>Models</b> Hugging Face</a>
+      <a href="#bibtex"><b>BibTeX</b></a>
+    </nav>
+    <p class="lead">Transformers are the standard vision encoder of vision-language models (VLMs). We ask whether state-space models such as VMamba are a viable alternative. Under one shared recipe, VLMs with VMamba are generally competitive with those that use ViT, and their most consistent gains are in grounding.</p>
+    <details class="abstract"><summary>Abstract</summary><p>Vision-Language Models (VLMs) typically leverage a vision encoder whose image features are mapped into a Large Language Model through a connector. While transformer-based vision encoders remain the standard choice, we ask whether state-space models (SSMs) can provide a viable alternative, given their competitive performance on vision tasks. To answer this question, we evaluate VMamba across four pre-trained setups (i.e., contrastive, classification, detection adaptation, and segmentation adaptation) and find that, under a shared downstream VLM recipe, the resulting models are generally competitive across VQA and referring-expression benchmarks, with the most consistent gains on grounding tasks. Moreover, we investigate the vision-language interface and find that (i) pre-connector normalization can substantially affect VLM performance; and (ii) changing the MLP connector configuration produces inconsistent performance gains, while representation probes suggest that the relative emphasis on local versus global visual information may help explain differences in grounding performance. Together, these results position VMamba as a competitive vision encoder alternative for VLMs, and highlight the importance of controlling the connector interface when comparing frozen vision encoders.</p></details>
+  </header>
 
-          <div class="hero-identity">
-            <div class="hero-authors">
-              <p class="hero-meta-label">Authors</p>
-              <p class="hero-meta-value">
-                <a class="text-link" href="https://raykuo18.github.io/" target="_blank" rel="noreferrer">
-                  Shang-Jui Ray Kuo
-                </a>
-                <span class="hero-meta-separator">·</span>
-                <a class="text-link" href="https://paolacascante.com/" target="_blank" rel="noreferrer">
-                  Paola Cascante-Bonilla
-                </a>
-              </p>
-            </div>
+  <main>
+  <figure class="paper-figure">
+    <a href="assets/figure1.webp"><img src="assets/figure1.webp" width="2080" height="1249" alt="Overview of the study. Top: ViT and VMamba encoders, trained in four settings: contrastive on CC12M, classification on ImageNet-1K, detection on COCO and segmentation on ADE20K. Middle: the shared recipe, with a frozen vision encoder and LayerNorm, followed by a connector and a language model that are trained together. Bottom: evaluation on visual question answering and grounding, and probes of the connector."><span class="sr">Enlarge Figure 1</span></a>
+    <figcaption><b>Figure 1.</b> We compare ViT and VMamba within four encoder-training settings, using one shared VLM recipe. The VQA and grounding examples are selected cases that <span class="nb">ViT-B</span> gets wrong and <span class="nb">VMamba-B</span> gets right.</figcaption>
+  </figure>
 
-            <a
-              class="hero-lab"
-              href="https://paolacascante.com/lab/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <img
-                class="hero-lab-icon"
-                src="assets/spell_icon.png"
-                alt="SPELL Lab icon"
-                loading="lazy"
-              >
-              <div>
-                <p class="hero-meta-label">Lab</p>
-                <p class="hero-meta-value">SPELL Lab</p>
-              </div>
-            </a>
-          </div>
-
-          <div class="hero-actions">
-            <a class="button button-primary" href="full_paper.pdf" target="_blank" rel="noreferrer">
-              Read Paper
-            </a>
-            <a
-              class="button button-code"
-              href="https://github.com/raykuo18/vlm-ssm-vision-encoders"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Code
-            </a>
-            <a class="button button-secondary" href="#figures">View Figures</a>
-          </div>
-
-          <ul class="hero-points">
-            <li>Controlled backbone swaps under a fixed LLaVA-style training recipe.</li>
-            <li>Matched evaluation across VQA, grounding, localization, and efficiency.</li>
-            <li>Released checkpoints across the backbone families; training and evaluation code will be released soon.</li>
-          </ul>
-        </div>
-
-        <aside class="hero-panel" aria-label="Study snapshot">
-          <div class="panel-card">
-            <p class="panel-label">Question</p>
-            <p class="panel-copy">
-              Can state space vision backbones replace standard ViTs as strong frozen
-              visual encoders for VLMs?
-            </p>
-          </div>
-
-          <div class="panel-card">
-            <p class="panel-label">Families Compared</p>
-            <div class="family-group">
-              <p class="family-label">Main paper</p>
-              <div class="chip-row">
-                <span class="chip chip-coral">VMamba / SSM</span>
-                <span class="chip chip-blue">ViT</span>
-                <span class="chip chip-orange">MaxViT</span>
-                <span class="chip chip-lilac">MambaVision</span>
-                <span class="chip chip-green">ViTDet</span>
-                <span class="chip chip-yellow">DeiT</span>
-              </div>
-            </div>
-
-            <div class="family-group">
-              <p class="family-label">Appendix</p>
-              <div class="chip-row">
-                <span class="chip chip-neutral">Perceiver</span>
-                <span class="chip chip-neutral">BEiT</span>
-                <span class="chip chip-neutral">AugReg</span>
-                <span class="chip chip-neutral">Vim</span>
-                <span class="chip chip-neutral">CLIP</span>
-                <span class="chip chip-neutral">DINOv2</span>
-                <span class="chip chip-neutral">SigLIP</span>
-                <span class="chip chip-neutral">Fused encoders</span>
-              </div>
-            </div>
-          </div>
-        </aside>
+  <section class="finding">
+    <div class="claim">
+      <h2>VMamba gains most in grounding</h2>
+      <p>VMamba generally scores higher than ViT under the same recipe. The largest gains are in grounding, while scores for visual question answering (VQA) stay close.</p>
+      <p>The exception is <span class="nb">VMamba-B</span> with ImageNet classification weights: it scores below <span class="nb">VMamba-T</span> and <span class="nb">VMamba-S</span>, and about as high as <span class="nb">ViT-B</span> overall.</p>
+      <p class="more"><a href="https://arxiv.org/pdf/2603.19209">Tables 1 to 4 in the paper</a></p>
+    </div>
+    <figure class="chart" style="--low:17;--span:47">
+      <div class="bar">
+        <p class="legend"><span class="key vit">ViT</span><span class="key swin">Swin</span><span class="key vmamba">VMamba</span></p>
+        <fieldset class="switch"><legend class="sr">Average to show</legend><label><input type="radio" name="score" value="g" checked><span>Grounding</span></label><label><input type="radio" name="score" value="v"><span>VQA</span></label><label><input type="radio" name="score" value="o"><span>Overall</span></label></fieldset>
       </div>
-    </header>
-
-    <main>
-      <section class="section intro" id="abstract">
-        <div class="section-heading">
-          <p class="section-kicker">Abstract</p>
-          <h2>Why this paper exists</h2>
-        </div>
-
-        <div class="intro-grid">
-          <div class="surface prose">
-            <p>
-              Large vision-language models usually freeze a vision backbone and map its
-              image features into an LLM through a lightweight connector. Most systems
-              still rely on transformer-based vision encoders. This work asks whether
-              state space model backbones can be a strong alternative in the same
-              modular VLM setting.
-            </p>
-            <p>
-              Under matched ImageNet-1K initialization, the SSM backbone delivers the
-              strongest overall balance across VQA and grounding/localization. After
-              dense-task adaptation, SSM backbones remain competitive while operating at
-              substantially smaller scale. The study also shows that higher ImageNet
-              accuracy or larger backbones do not reliably predict better downstream VLM
-              behavior, and that simple stabilizations can recover localization failures.
-            </p>
-          </div>
-
-          <div class="surface callout">
-            <p class="section-kicker">Scope</p>
-            <h3>Controlled, frozen-backbone evaluation</h3>
-            <p>
-              The vision encoder is swapped while the multimodal interface and training
-              recipe are held fixed, making the comparison about the backbone itself
-              rather than about joint finetuning dynamics.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="findings">
-        <div class="section-heading">
-          <p class="section-kicker">Findings</p>
-          <h2>What the study shows</h2>
-        </div>
-
-        <div class="findings-grid">
-          <article class="surface finding-card">
-            <p class="finding-number">01</p>
-            <h3>SSM backbones are strong VLM encoders</h3>
-            <p>
-              Under matched settings, VMamba improves localization while staying
-              competitive on open-ended VQA, making SSMs a practical alternative to ViTs.
-            </p>
-          </article>
-
-          <article class="surface finding-card">
-            <p class="finding-number">02</p>
-            <h3>Dense-task adaptation helps across families</h3>
-            <p>
-              Detection or segmentation pretraining generally improves VQA and
-              localization, with the largest gains appearing in backbones that need more
-              spatial inductive bias.
-            </p>
-          </article>
-
-          <article class="surface finding-card">
-            <p class="finding-number">03</p>
-            <h3>ImageNet accuracy is not enough</h3>
-            <p>
-              Better classification scores and naive scaling do not consistently predict
-              stronger downstream VLM behavior, especially for grounding-sensitive tasks.
-            </p>
-          </article>
-
-          <article class="surface finding-card">
-            <p class="finding-number">04</p>
-            <h3>Localization collapse can be stabilized</h3>
-            <p>
-              Some dense-objective checkpoints fail sharply in localization, but simple
-              interface and connector adjustments recover much more robust behavior.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="figures">
-        <div class="section-heading">
-          <p class="section-kicker">Selected Figures</p>
-          <h2>Visual summary of the paper</h2>
-        </div>
-
-        <div class="figure-stack">
-          <figure class="surface paper-figure paper-figure-wide">
-            <div class="figure-header">
-              <div>
-                <p class="figure-tag">Fig. 1</p>
-                <h3>Overview of the controlled backbone study</h3>
-              </div>
-              <a class="text-link" href="assets/fig1.pdf" target="_blank" rel="noreferrer">Open PDF</a>
-            </div>
-            <img
-              src="assets/fig1.png"
-              alt="Overview of the frozen VLM pipeline and the compared vision backbone families."
-              loading="eager"
-            >
-            <figcaption>
-              The paper evaluates Transformer, SSM, and hybrid vision encoders inside the
-              same frozen-backbone VLM pipeline, then compares checkpoints from different
-              pretraining objectives and model scales under a shared recipe.
-            </figcaption>
-          </figure>
-
-          <figure class="surface paper-figure paper-figure-wide">
-            <div class="figure-header">
-              <div>
-                <p class="figure-tag">Fig. 2</p>
-                <h3>Grounding quality and token-region alignment</h3>
-              </div>
-              <a class="text-link" href="assets/fig2.pdf" target="_blank" rel="noreferrer">Open PDF</a>
-            </div>
-            <img
-              src="assets/fig2.png"
-              alt="Qualitative grounding examples and token-region similarity maps comparing VMamba and ViT."
-              loading="lazy"
-            >
-            <figcaption>
-              Qualitative examples show VMamba producing boxes closer to ground truth and
-              sharper token-region similarity maps, indicating better preservation of
-              spatial information than the matched ViT baseline.
-            </figcaption>
-          </figure>
-
-          <figure class="surface paper-figure paper-figure-wide">
-            <div class="figure-header">
-              <div>
-                <p class="figure-tag">Fig. 4</p>
-                <h3>Inference cost as resolution scales</h3>
-              </div>
-              <a class="text-link" href="assets/fig4.pdf" target="_blank" rel="noreferrer">Open PDF</a>
-            </div>
-            <img
-              src="assets/fig4.png"
-              alt="Latency and memory scaling plots for several vision backbones as resolution increases."
-              loading="lazy"
-            >
-            <figcaption>
-              Figure 4 profiles batch-size-1 inference on a single NVIDIA H200 GPU for
-              representative VMamba, ViT, and ViTDet VLMs. Host-side latency measures
-              wall-clock time seen from the CPU, including preparation and launch
-              overhead, while GPU latency isolates the time spent computing on the GPU;
-              end-to-end latency captures the full multimodal forward pass. These three
-              backbones were chosen to expose practical tradeoffs: ViT is a scale-matched
-              baseline with similar model size to VMamba but lower downstream VLM
-              performance, whereas ViTDet is a competitive but much larger and heavier
-              alternative whose memory cost grows much faster.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="section" id="paper">
-        <div class="section-heading">
-          <p class="section-kicker">Paper</p>
-          <h2>Paper PDF</h2>
-        </div>
-
-        <div class="paper-shell surface">
-          <div class="paper-meta">
-            <div>
-              <h3>Do VLMs Need Vision Transformers? Evaluating State Space Models as Vision Encoders</h3>
-              <p>Full paper PDF.</p>
-            </div>
-            <a class="button button-primary" href="full_paper.pdf" target="_blank" rel="noreferrer">
-              Download PDF
-            </a>
-          </div>
-
-          <iframe
-            class="paper-frame"
-            src="full_paper.pdf#view=FitH"
-            title="Preview of the paper PDF"
-            loading="lazy"
-          ></iframe>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="footer-card footer-disclaimer">
-        <p class="footer-label">Disclaimer</p>
-        <p class="footer-copy">
-          This webpage was coded with help from
-          <a class="text-link" href="https://openai.com/codex/" target="_blank" rel="noreferrer">
-            OpenAI Codex
-          </a>.
-        </p>
+      <div class="plot" role="group" aria-label="Average scores of 26 VLMs in four encoder-training settings. Use the arrow keys to move between the points.">
+        <div class="ticks"><i class="tick" style="--x:20"></i><i class="tick" style="--x:30"></i><i class="tick" style="--x:40"></i><i class="tick" style="--x:50"></i><i class="tick" style="--x:60"></i></div>
+        <div class="set"><p class="set-name"><b>Contrastive</b> <span>CC12M, 224 px</span></p><div class="lanes">
+          <div class="lane vit" style="--g0:41.31;--g1:41.31;--v0:51.13;--v1:51.13;--o0:47.36;--o1:47.36"><i class="range"></i><b class="dot b" role="img" tabindex="-1" style="--g:41.31;--v:51.13;--o:47.36" aria-label="ViT-B/16, contrastive: grounding 41.3, VQA 51.1, overall 47.4" data-tip="ViT-B/16|Contrastive, CC12M, 224 px|Grounding|41.3|VQA|51.1|Overall|47.4"></b><span class="best" aria-hidden="true"><span class="g">41.3</span><span class="v">51.1</span><span class="o">47.4</span></span></div>
+          <div class="lane vmamba" style="--g0:48.41;--g1:48.41;--v0:52.2;--v1:52.2;--o0:50.74;--o1:50.74"><i class="range"></i><b class="dot b" role="img" tabindex="-1" style="--g:48.41;--v:52.2;--o:50.74" aria-label="VMamba-B, contrastive: grounding 48.4, VQA 52.2, overall 50.7" data-tip="VMamba-B|Contrastive, CC12M, 224 px|Grounding|48.4|VQA|52.2|Overall|50.7"></b><span class="best" aria-hidden="true"><span class="g">48.4</span><span class="v">52.2</span><span class="o">50.7</span></span></div>
+        </div></div>
+        <div class="set"><p class="set-name"><b>Classification</b> <span>ImageNet-1K, 224 px</span></p><div class="lanes">
+          <div class="lane vit" style="--g0:33.21;--g1:33.22;--v0:49.08;--v1:49.85;--o0:42.97;--o1:43.46"><i class="range"></i><b class="dot s" role="img" tabindex="-1" style="--g:33.21;--v:49.08;--o:42.97" aria-label="ViT-S/16, classification: grounding 33.2, VQA 49.1, overall 43.0" data-tip="ViT-S/16|Classification, ImageNet-1K, 224 px|Grounding|33.2|VQA|49.1|Overall|43.0"></b><b class="dot b" role="img" tabindex="-1" style="--g:33.22;--v:49.85;--o:43.46" aria-label="ViT-B/16, classification: grounding 33.2, VQA 49.8, overall 43.5" data-tip="ViT-B/16|Classification, ImageNet-1K, 224 px|Grounding|33.2|VQA|49.8|Overall|43.5"></b><span class="best" aria-hidden="true"><span class="g">33.2</span><span class="v">49.8</span><span class="o">43.5</span></span></div>
+          <div class="lane swin" style="--g0:20.2;--g1:36.59;--v0:48.5;--v1:50.11;--o0:37.61;--o1:44.75"><i class="range"></i><b class="dot t" role="img" tabindex="-1" style="--g:36.59;--v:49.85;--o:44.75" aria-label="Swin-T, classification: grounding 36.6, VQA 49.8, overall 44.8" data-tip="Swin-T|Classification, ImageNet-1K, 224 px|Grounding|36.6|VQA|49.8|Overall|44.8"></b><b class="dot s" role="img" tabindex="-1" style="--g:27.82;--v:50.11;--o:41.53" aria-label="Swin-S, classification: grounding 27.8, VQA 50.1, overall 41.5" data-tip="Swin-S|Classification, ImageNet-1K, 224 px|Grounding|27.8|VQA|50.1|Overall|41.5"></b><b class="dot b" role="img" tabindex="-1" style="--g:20.2;--v:48.5;--o:37.61" aria-label="Swin-B, classification: grounding 20.2, VQA 48.5, overall 37.6" data-tip="Swin-B|Classification, ImageNet-1K, 224 px|Grounding|20.2|VQA|48.5|Overall|37.6"></b><span class="best" aria-hidden="true"><span class="g">36.6</span><span class="v">50.1</span><span class="o">44.8</span></span></div>
+          <div class="lane vmamba" style="--g0:30.01;--g1:42.93;--v0:50.43;--v1:51.04;--o0:42.58;--o1:47.85"><i class="range"></i><b class="dot t" role="img" tabindex="-1" style="--g:42.93;--v:50.93;--o:47.85" aria-label="VMamba-T, classification: grounding 42.9, VQA 50.9, overall 47.8" data-tip="VMamba-T|Classification, ImageNet-1K, 224 px|Grounding|42.9|VQA|50.9|Overall|47.8"></b><b class="dot s" role="img" tabindex="-1" style="--g:42.1;--v:51.04;--o:47.6" aria-label="VMamba-S, classification: grounding 42.1, VQA 51.0, overall 47.6" data-tip="VMamba-S|Classification, ImageNet-1K, 224 px|Grounding|42.1|VQA|51.0|Overall|47.6"></b><b class="dot b" role="img" tabindex="-1" style="--g:30.01;--v:50.43;--o:42.58" aria-label="VMamba-B, classification: grounding 30.0, VQA 50.4, overall 42.6" data-tip="VMamba-B|Classification, ImageNet-1K, 224 px|Grounding|30.0|VQA|50.4|Overall|42.6"></b><span class="best" aria-hidden="true"><span class="g">42.9</span><span class="v">51.0</span><span class="o">47.8</span></span></div>
+        </div></div>
+        <div class="set"><p class="set-name"><b>Detection</b> <span>COCO, 512 px</span></p><div class="lanes">
+          <div class="lane vit" style="--g0:53.08;--g1:54.54;--v0:51.82;--v1:51.84;--o0:52.31;--o1:52.88"><i class="range"></i><b class="dot s" role="img" tabindex="-1" style="--g:53.08;--v:51.82;--o:52.31" aria-label="ViT-S/16, detection: grounding 53.1, VQA 51.8, overall 52.3" data-tip="ViT-S/16|Detection, COCO, 512 px|Grounding|53.1|VQA|51.8|Overall|52.3"></b><b class="dot b" role="img" tabindex="-1" style="--g:54.54;--v:51.84;--o:52.88" aria-label="ViT-B/16, detection: grounding 54.5, VQA 51.8, overall 52.9" data-tip="ViT-B/16|Detection, COCO, 512 px|Grounding|54.5|VQA|51.8|Overall|52.9"></b><span class="best" aria-hidden="true"><span class="g">54.5</span><span class="v">51.8</span><span class="o">52.9</span></span></div>
+          <div class="lane swin" style="--g0:50.5;--g1:56.15;--v0:52.77;--v1:53.79;--o0:51.92;--o1:54.7"><i class="range"></i><b class="dot t" role="img" tabindex="-1" style="--g:53.06;--v:52.77;--o:52.88" aria-label="Swin-T, detection: grounding 53.1, VQA 52.8, overall 52.9" data-tip="Swin-T|Detection, COCO, 512 px|Grounding|53.1|VQA|52.8|Overall|52.9"></b><b class="dot s" role="img" tabindex="-1" style="--g:56.15;--v:53.79;--o:54.7" aria-label="Swin-S, detection: grounding 56.2, VQA 53.8, overall 54.7" data-tip="Swin-S|Detection, COCO, 512 px|Grounding|56.2|VQA|53.8|Overall|54.7"></b><b class="dot b" role="img" tabindex="-1" style="--g:50.5;--v:52.81;--o:51.92" aria-label="Swin-B, detection: grounding 50.5, VQA 52.8, overall 51.9" data-tip="Swin-B|Detection, COCO, 512 px|Grounding|50.5|VQA|52.8|Overall|51.9"></b><span class="best" aria-hidden="true"><span class="g">56.2</span><span class="v">53.8</span><span class="o">54.7</span></span></div>
+          <div class="lane vmamba" style="--g0:57.26;--g1:58.96;--v0:53.17;--v1:53.79;--o0:54.74;--o1:55.78"><i class="range"></i><b class="dot t" role="img" tabindex="-1" style="--g:57.26;--v:53.17;--o:54.74" aria-label="VMamba-T, detection: grounding 57.3, VQA 53.2, overall 54.7" data-tip="VMamba-T|Detection, COCO, 512 px|Grounding|57.3|VQA|53.2|Overall|54.7"></b><b class="dot s" role="img" tabindex="-1" style="--g:58.96;--v:53.79;--o:55.78" aria-label="VMamba-S, detection: grounding 59.0, VQA 53.8, overall 55.8" data-tip="VMamba-S|Detection, COCO, 512 px|Grounding|59.0|VQA|53.8|Overall|55.8"></b><b class="dot b" role="img" tabindex="-1" style="--g:57.78;--v:53.73;--o:55.29" aria-label="VMamba-B, detection: grounding 57.8, VQA 53.7, overall 55.3" data-tip="VMamba-B|Detection, COCO, 512 px|Grounding|57.8|VQA|53.7|Overall|55.3"></b><span class="best" aria-hidden="true"><span class="g">59.0</span><span class="v">53.8</span><span class="o">55.8</span></span></div>
+        </div></div>
+        <div class="set"><p class="set-name"><b>Segmentation</b> <span>ADE20K, 512 px</span></p><div class="lanes">
+          <div class="lane vit" style="--g0:42.18;--g1:44.84;--v0:50.09;--v1:50.3;--o0:47.04;--o1:48.2"><i class="range"></i><b class="dot s" role="img" tabindex="-1" style="--g:42.18;--v:50.09;--o:47.04" aria-label="ViT-S/16, segmentation: grounding 42.2, VQA 50.1, overall 47.0" data-tip="ViT-S/16|Segmentation, ADE20K, 512 px|Grounding|42.2|VQA|50.1|Overall|47.0"></b><b class="dot b" role="img" tabindex="-1" style="--g:44.84;--v:50.3;--o:48.2" aria-label="ViT-B/16, segmentation: grounding 44.8, VQA 50.3, overall 48.2" data-tip="ViT-B/16|Segmentation, ADE20K, 512 px|Grounding|44.8|VQA|50.3|Overall|48.2"></b><span class="best" aria-hidden="true"><span class="g">44.8</span><span class="v">50.3</span><span class="o">48.2</span></span></div>
+          <div class="lane swin" style="--g0:39.24;--g1:45.65;--v0:50.82;--v1:51.36;--o0:46.37;--o1:48.95"><i class="range"></i><b class="dot t" role="img" tabindex="-1" style="--g:39.24;--v:50.82;--o:46.37" aria-label="Swin-T, segmentation: grounding 39.2, VQA 50.8, overall 46.4" data-tip="Swin-T|Segmentation, ADE20K, 512 px|Grounding|39.2|VQA|50.8|Overall|46.4"></b><b class="dot s" role="img" tabindex="-1" style="--g:45.65;--v:51.01;--o:48.95" aria-label="Swin-S, segmentation: grounding 45.6, VQA 51.0, overall 49.0" data-tip="Swin-S|Segmentation, ADE20K, 512 px|Grounding|45.6|VQA|51.0|Overall|49.0"></b><b class="dot b" role="img" tabindex="-1" style="--g:42.12;--v:51.36;--o:47.81" aria-label="Swin-B, segmentation: grounding 42.1, VQA 51.4, overall 47.8" data-tip="Swin-B|Segmentation, ADE20K, 512 px|Grounding|42.1|VQA|51.4|Overall|47.8"></b><span class="best" aria-hidden="true"><span class="g">45.6</span><span class="v">51.4</span><span class="o">49.0</span></span></div>
+          <div class="lane vmamba" style="--g0:47.66;--g1:49.02;--v0:50.44;--v1:51.29;--o0:49.59;--o1:50.41"><i class="range"></i><b class="dot t" role="img" tabindex="-1" style="--g:47.66;--v:50.8;--o:49.59" aria-label="VMamba-T, segmentation: grounding 47.7, VQA 50.8, overall 49.6" data-tip="VMamba-T|Segmentation, ADE20K, 512 px|Grounding|47.7|VQA|50.8|Overall|49.6"></b><b class="dot s" role="img" tabindex="-1" style="--g:49.02;--v:51.29;--o:50.41" aria-label="VMamba-S, segmentation: grounding 49.0, VQA 51.3, overall 50.4" data-tip="VMamba-S|Segmentation, ADE20K, 512 px|Grounding|49.0|VQA|51.3|Overall|50.4"></b><b class="dot b" role="img" tabindex="-1" style="--g:48.57;--v:50.44;--o:49.72" aria-label="VMamba-B, segmentation: grounding 48.6, VQA 50.4, overall 49.7" data-tip="VMamba-B|Segmentation, ADE20K, 512 px|Grounding|48.6|VQA|50.4|Overall|49.7"></b><span class="best" aria-hidden="true"><span class="g">49.0</span><span class="v">51.3</span><span class="o">50.4</span></span></div>
+        </div></div>
+        <div class="axis"><span style="--x:20">20</span><span style="--x:30">30</span><span style="--x:40">40</span><span style="--x:50">50</span><span style="--x:60">60</span></div>
+        <p class="axis-title"><span class="g">Average of the five grounding scores</span><span class="v">Average of the eight VQA scores</span><span class="o">Average of all 13 scores</span></p>
       </div>
+      <figcaption>
+        <p>Each dot is one VLM, trained once; larger dots are larger encoders of the same family. Numbers show the best score of each family. The pretraining recipes are not fully matched.</p>
+        <details class="numbers"><summary>Show the numbers</summary><div class="scroll" role="region" aria-label="Average scores of the 26 VLMs" tabindex="0"><table>
+          <caption class="sr">Average scores of the 26 VLMs</caption>
+          <thead><tr><th scope="col">Encoder</th><th scope="col">Setting</th><th scope="col">Grounding</th><th scope="col">VQA</th><th scope="col">Overall</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ViT-B/16</th><td>Contrastive</td><td>41.3</td><td>51.1</td><td>47.4</td></tr>
+            <tr><th scope="row">VMamba-B</th><td>Contrastive</td><td>48.4</td><td>52.2</td><td>50.7</td></tr>
+            <tr><th scope="row">ViT-S/16</th><td>Classification</td><td>33.2</td><td>49.1</td><td>43.0</td></tr>
+            <tr><th scope="row">ViT-B/16</th><td>Classification</td><td>33.2</td><td>49.8</td><td>43.5</td></tr>
+            <tr><th scope="row">Swin-T</th><td>Classification</td><td>36.6</td><td>49.8</td><td>44.8</td></tr>
+            <tr><th scope="row">Swin-S</th><td>Classification</td><td>27.8</td><td>50.1</td><td>41.5</td></tr>
+            <tr><th scope="row">Swin-B</th><td>Classification</td><td>20.2</td><td>48.5</td><td>37.6</td></tr>
+            <tr><th scope="row">VMamba-T</th><td>Classification</td><td>42.9</td><td>50.9</td><td>47.8</td></tr>
+            <tr><th scope="row">VMamba-S</th><td>Classification</td><td>42.1</td><td>51.0</td><td>47.6</td></tr>
+            <tr><th scope="row">VMamba-B</th><td>Classification</td><td>30.0</td><td>50.4</td><td>42.6</td></tr>
+            <tr><th scope="row">ViT-S/16</th><td>Detection</td><td>53.1</td><td>51.8</td><td>52.3</td></tr>
+            <tr><th scope="row">ViT-B/16</th><td>Detection</td><td>54.5</td><td>51.8</td><td>52.9</td></tr>
+            <tr><th scope="row">Swin-T</th><td>Detection</td><td>53.1</td><td>52.8</td><td>52.9</td></tr>
+            <tr><th scope="row">Swin-S</th><td>Detection</td><td>56.2</td><td>53.8</td><td>54.7</td></tr>
+            <tr><th scope="row">Swin-B</th><td>Detection</td><td>50.5</td><td>52.8</td><td>51.9</td></tr>
+            <tr><th scope="row">VMamba-T</th><td>Detection</td><td>57.3</td><td>53.2</td><td>54.7</td></tr>
+            <tr><th scope="row">VMamba-S</th><td>Detection</td><td>59.0</td><td>53.8</td><td>55.8</td></tr>
+            <tr><th scope="row">VMamba-B</th><td>Detection</td><td>57.8</td><td>53.7</td><td>55.3</td></tr>
+            <tr><th scope="row">ViT-S/16</th><td>Segmentation</td><td>42.2</td><td>50.1</td><td>47.0</td></tr>
+            <tr><th scope="row">ViT-B/16</th><td>Segmentation</td><td>44.8</td><td>50.3</td><td>48.2</td></tr>
+            <tr><th scope="row">Swin-T</th><td>Segmentation</td><td>39.2</td><td>50.8</td><td>46.4</td></tr>
+            <tr><th scope="row">Swin-S</th><td>Segmentation</td><td>45.6</td><td>51.0</td><td>49.0</td></tr>
+            <tr><th scope="row">Swin-B</th><td>Segmentation</td><td>42.1</td><td>51.4</td><td>47.8</td></tr>
+            <tr><th scope="row">VMamba-T</th><td>Segmentation</td><td>47.7</td><td>50.8</td><td>49.6</td></tr>
+            <tr><th scope="row">VMamba-S</th><td>Segmentation</td><td>49.0</td><td>51.3</td><td>50.4</td></tr>
+            <tr><th scope="row">VMamba-B</th><td>Segmentation</td><td>48.6</td><td>50.4</td><td>49.7</td></tr>
+          </tbody>
+        </table></div></details>
+      </figcaption>
+    </figure>
+  </section>
 
-      <div class="footer-bottom">
-        <p>Project page for the paper and supporting figures.</p>
-        <a class="text-link" href="#top">Back to top</a>
-      </div>
-    </footer>
-  </div>
+  <figure class="paper-figure">
+    <a href="assets/figure6.webp"><img src="assets/figure6.webp" width="2065" height="1168" loading="lazy" alt="Five grounding examples from RefCOCO, RefCOCO+, RefCOCOg, OCID-Ref and Flickr30k. In each, the box of VMamba-B is close to the reference box and the box of ViT-B/16 is elsewhere. Two rows of similarity maps: those of VMamba-B are more concentrated around the described region."><span class="sr">Enlarge Figure 6</span></a>
+    <figcaption><b>Figure 6.</b> Selected grounding examples from the CC12M <span class="nb">ViT-B/16</span> and <span class="nb">VMamba-B</span> VLMs. Top: reference boxes and predictions. Below: how similar each image region is to the underlined word; warmer colors indicate higher similarity.</figcaption>
+  </figure>
+
+  <section class="latency">
+    <h2>VMamba is faster at very high resolution</h2>
+    <p>At 8192 × 8192 pixels, the <span class="nb">VMamba-B</span> encoder needs 76.8% less time than <span class="nb">ViT-B</span>. With the language model included, the saving is 10.1% for <span class="nb">Vicuna-7B</span> and 27.7% for <span class="nb">Gemma-2-2B</span>.</p>
+    <p class="more"><a href="https://arxiv.org/pdf/2603.19209">Section 7 in the paper</a></p>
+    <figure class="paper-figure">
+      <a href="assets/figure7.webp"><img src="assets/figure7.webp" width="2081" height="643" loading="lazy" alt="Three line charts of time against input resolution, from 224 × 224 to 8192 × 8192 pixels, for ViT-S, ViT-B, VMamba-T, VMamba-S and VMamba-B. The lines are close together at low resolution and spread at high resolution. At 8192 × 8192 pixels, the ViT-B encoder takes about 9 seconds and VMamba-B about 2. The relative gap is smaller when Vicuna-7B or Gemma-2-2B is included."><span class="sr">Enlarge Figure 7</span></a>
+      <figcaption><b>Figure 7.</b> Latency of the encoder alone (left) and of the prefill path, from image to first token, with <span class="nb">Vicuna-7B</span> (middle) and <span class="nb">Gemma-2-2B</span> (right). Measured with random weights on one H200 GPU: it shows how computation scales, not long-context use in practice.</figcaption>
+    </figure>
+  </section>
+
+  <section class="details">
+    <h2>More in the paper</h2>
+    <ul>
+      <li><b>Connector</b> <span>With <span class="nb">Vicuna-7B</span>, a LayerNorm before the connector helps all 17 ViT and VMamba encoders.</span> <a href="https://arxiv.org/pdf/2603.19209">Section 6.1</a></li>
+      <li><b>Resolution</b> <span>After detection and segmentation adaptation, VMamba scores higher than ViT at 224 to 512 px.</span> <a href="https://arxiv.org/pdf/2603.19209">Figure 3</a></li>
+      <li><b>ImageNet accuracy</b> <span>On its own, it does not reliably predict VLM performance.</span> <a href="https://arxiv.org/pdf/2603.19209">Section 5.1</a></li>
+    </ul>
+  </section>
+
+  <section class="bibtex" id="bibtex">
+    <h2>BibTeX</h2>
+    <pre tabindex="0"><code>@inproceedings{kuo2027ssmvlm,
+  title     = {State-Space Models as Vision Encoders for {VLMs}:
+               A Study across Training Settings and Interfaces},
+  author    = {Kuo, Shang-Jui Ray and Cascante-Bonilla, Paola},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</code></pre>
+  </section>
+  </main>
+
+  <footer>
+    <p>Our training code builds on TRI-ML's <a href="https://github.com/TRI-ML/prismatic-vlms">Prismatic VLMs</a>. Our evaluation code builds on TRI-ML's <a href="https://github.com/TRI-ML/vlm-evaluation">VLM Evaluation</a>. We thank the authors for making both codebases available.</p>
+    <p>Photos in Figure 6: COCO, OCID (CC BY 4.0), and Flickr30k. This webpage was coded with help from OpenAI Codex and Claude Code.</p>
+  </footer>
+</div>
 </body>
 </html>

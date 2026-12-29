@@ -1,47 +1,14 @@
-# VLM SSM Vision Encoders Project Page
+# Project page
 
-This folder is a self-contained static GitHub Pages site for the paper:
+Static page of the paper *State-Space Models as Vision Encoders for VLMs: A Study across Training Settings and Interfaces* (ICLR 2027).
+There is no build step: `index.html`, `styles.css`, `page.js` (tooltips, the copy button, and larger figures on phones), and the paper's Figures 1, 6 and 7 in `assets/`.
+The chart is plain HTML. The numbers next to a mark, such as `--g:41.31`, set its position.
 
-`Do VLMs Need Vision Transformers? Evaluating State Space Models as Vision Encoders`
-
-## Preview locally
-
-From this folder:
+Preview it from the root of this repository:
 
 ```bash
-cd /lustre/nvwulf/home/skuo/vlm-project/lab-spell.github.io/vlm-ssm-vision-encoders
 python3 -m http.server 8000
+# then open http://localhost:8000/vlm-ssm-vision-encoders/
 ```
 
-Then open:
-
-`http://localhost:8000`
-
-If you want to preview it exactly as a subpath of the main Pages site, serve the parent `lab-spell.github.io` directory instead and open:
-
-```bash
-cd /lustre/nvwulf/home/skuo/vlm-project/lab-spell.github.io
-python3 -m http.server 8000
-```
-
-`http://localhost:8000/vlm-ssm-vision-encoders/`
-
-## Deploy to GitHub Pages
-
-This site is fully static. There is no build step.
-
-1. Commit the files in `lab-spell.github.io/vlm-ssm-vision-encoders`.
-2. Push to the branch that GitHub Pages already publishes for the `lab-spell.github.io` site.
-3. Visit `https://lab-spell.github.io/vlm-ssm-vision-encoders/`.
-
-If GitHub Pages is not configured yet:
-
-1. Open the GitHub repository settings.
-2. Go to `Pages`.
-3. Set the source to `Deploy from a branch`.
-4. Choose the branch that contains `lab-spell.github.io/vlm-ssm-vision-encoders`.
-5. Save, then wait for GitHub Pages to publish.
-
-## Notes
-
-- All paths are relative, so the site works both locally and on the deployed GitHub Pages subpath.
+GitHub Pages publishes the default branch at https://lab-spell.github.io/vlm-ssm-vision-encoders/.
